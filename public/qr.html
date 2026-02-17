@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador QR Nami Neko</title>
+    <script src="https://unpkg.com/qrcode@1.5.1/build/qrcode.js"></script>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #f3f4f6;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            text-align: center;
+        }
+
+        h1 {
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+
+        p {
+            color: #6b7280;
+            margin-bottom: 32px;
+        }
+
+        #canvas-container {
+            position: relative;
+            display: inline-block;
+            padding: 10px;
+            border: 2px dashed #e5e7eb;
+            border-radius: 12px;
+        }
+
+        button {
+            margin-top: 32px;
+            background: #f97316;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #ea580c;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>QR Nami Neko Sushi 🍣</h1>
+        <p>Escanea para ordenar</p>
+
+        <div id="canvas-container">
+            <canvas id="qr-canvas"></canvas>
+        </div>
+
+        <br>
+        <button onclick="downloadQR()">Descargar QR 📥</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('qr-canvas');
+        const url = 'https://nami-neko.web.app';
+        const logoUrl = '/assets/logo.jpg';
+
+        // Load image first
+        const img = new Image();
+        img.src = logoUrl;
+        img.onload = () => {
+            // Set canvas size for High Resolution (2048px = 2K)
+            const size = 2048;
+            canvas.width = size;
+            canvas.height = size;
+
+            // Scale display down with CSS so it fits on screen
+            canvas.style.width = '300px';
+            canvas.style.height = '300px';
+
+            const ctx = canvas.getContext('2d');
+
+            // 1. Fill white background first
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+
+            // 2. Draw Logo Background
+            ctx.save();
+            ctx.globalAlpha = 0.3; // Opacity for background logo
+            // Draw image covering the canvas (cover)
+            const scale = Math.max(size / img.width, size / img.height);
+            const x = (size - img.width * scale) / 2;
+            const y = (size - img.height * scale) / 2;
+            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+            ctx.restore();
+
+            // 3. Generate QR on top with transparent background
+            const tempCanvas = document.createElement('canvas');
+            QRCode.toCanvas(tempCanvas, url, {
+                width: size,
+                margin: 4, // Increased margin slightly for high res
+                color: {
+                    dark: '#000000',
+                    light: '#00000000'
+                },
+                errorCorrectionLevel: 'H'
+            }, function (error) {
+                if (error) console.error(error);
+                ctx.drawImage(tempCanvas, 0, 0);
+            });
+        };
+
+        function downloadQR() {
+            const link = document.createElement('a');
+            link.download = 'nami-neko-qr.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+
+</html>
